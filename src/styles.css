@@ -1738,3 +1738,136 @@ html, body {
 @media (max-width: 640px) {
   .cal-cell { height: 56px; padding: 5px; }
 }
+
+/* ================= MOBILE CALENDAR POLISH ================= */
+.cal-month-festivals {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(148, 163, 224, 0.12);
+}
+.cal-fest-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #fdba74;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+.cal-fest-scroll {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.cal-fest-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 999px;
+  background: rgba(251, 146, 60, 0.11);
+  border: 1px solid rgba(251, 146, 60, 0.3);
+  color: #ffedd5;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+.cal-fest-chip:hover,
+.cal-fest-chip.active {
+  background: rgba(251, 146, 60, 0.24);
+  border-color: rgba(251, 191, 36, 0.65);
+  transform: translateY(-1px);
+}
+.cal-fest-day {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(251, 146, 60, 0.28);
+  color: #fde68a;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .calendar-layout .panel-card {
+    padding: 14px 12px;
+  }
+  .calendar-layout .panel-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .cal-nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .cal-month-title {
+    min-width: 0;
+    font-size: 1rem;
+  }
+  .cal-weekdays,
+  .cal-grid {
+    gap: 4px;
+  }
+  .cal-weekdays span {
+    font-size: 0.64rem;
+    letter-spacing: 0.03em;
+  }
+  .cal-cell {
+    height: 60px;
+    padding: 5px 4px;
+    border-radius: 9px;
+    align-items: center;
+  }
+  .cal-cell-top {
+    justify-content: center;
+    position: relative;
+  }
+  .cal-hol-count {
+    display: none;
+  }
+  .cal-day-num {
+    font-size: 0.78rem;
+  }
+  .cal-cell.today .cal-day-num {
+    width: 22px;
+    height: 22px;
+    font-size: 0.72rem;
+  }
+  .holiday-pill {
+    display: block !important;
+    font-size: 0.5rem;
+    padding: 1px 2px;
+    margin: 2px 0 0;
+    border-radius: 4px;
+    text-align: center;
+  }
+  .cal-dots {
+    justify-content: center;
+    gap: 3px;
+    margin-top: auto;
+  }
+  .cal-dot {
+    width: 5px;
+    height: 5px;
+  }
+  .cal-legend {
+    gap: 8px 12px;
+    font-size: 0.7rem;
+    justify-content: center;
+  }
+  .cal-fest-scroll {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cal-fest-chip {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}

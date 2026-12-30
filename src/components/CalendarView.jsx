@@ -77,6 +77,16 @@ export default function CalendarView({
     return cells.reduce((sum, c) => (c.empty ? sum : sum + getHolidaysForDate(c.iso, selectedState).length), 0);
   }, [cells, selectedState, showHolidays]);
 
+  const monthHolidaysList = useMemo(() => {
+    if (!showHolidays) return [];
+    const list = [];
+    cells.forEach((c) => {
+      if (c.empty) return;
+      getHolidaysForDate(c.iso, selectedState).forEach((h) => list.push({ ...h, day: c.day }));
+    });
+    return list;
+  }, [cells, selectedState, showHolidays]);
+
   const handleAdd = (e) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
@@ -202,6 +212,25 @@ export default function CalendarView({
             <span><i className="cal-dot dot-goal" /> Goals</span>
             <span><i className="cal-dot dot-expense" /> Expenses</span>
           </div>
+
+          {showHolidays && monthHolidaysList.length > 0 && (
+            <div className="cal-month-festivals">
+              <div className="cal-fest-label">Festivals in {monthTitle}</div>
+              <div className="cal-fest-scroll">
+                {monthHolidaysList.map((h, i) => (
+                  <button
+                    key={`${h.date}-${h.name}-${i}`}
+                    type="button"
+                    className={`cal-fest-chip ${selectedDate === h.date ? 'active' : ''}`}
+                    onClick={() => onSelectDate(h.date)}
+                  >
+                    <span className="cal-fest-day">{h.day}</span>
+                    <span>{h.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </article>
 
         {/* Selected Day Details & Inline Add */}
