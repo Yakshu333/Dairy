@@ -130,11 +130,21 @@ export default function SettingsView({ user, onUpdateUser, prefs, onUpdatePrefs,
           <div className="panel-head">
             <div>
               <h2>Change Password</h2>
-              <p className="panel-sub">Password must be at least 8 characters with Normal strength or stronger</p>
+              <p className="panel-sub">
+                {user.authProvider === 'google'
+                  ? 'You signed in with Google — manage your password directly in your Google Account.'
+                  : 'Password must be at least 8 characters with Normal strength or stronger'}
+              </p>
             </div>
           </div>
 
-          {pwMsg && (
+          {user.authProvider === 'google' ? (
+            <div className="status-banner banner-success" style={{ marginBottom: 0 }}>
+              <span>✓ Connected with Google ({user.email}). No separate diary password is required.</span>
+            </div>
+          ) : (
+            <>
+              {pwMsg && (
             <div
               className={`status-banner ${pwMsg.type === 'success' ? 'banner-success' : 'banner-error'}`}
               style={{ marginBottom: 14 }}
@@ -234,6 +244,8 @@ export default function SettingsView({ user, onUpdateUser, prefs, onUpdatePrefs,
               {pwBusy ? 'Updating...' : 'Update Password'}
             </button>
           </form>
+            </>
+          )}
         </article>
       </div>
     </section>

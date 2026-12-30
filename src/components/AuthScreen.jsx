@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BrandLogo } from './Icons';
 import { apiRequest, setToken } from '../utils/api';
 import { evaluatePassword } from '../utils/password';
@@ -12,6 +12,8 @@ export default function AuthScreen({ onLogin, notify }) {
   const [showPw, setShowPw] = useState(false);
   const [showSuPw, setShowSuPw] = useState(false);
   const [showConfirmPw, setShowConfirmPw] = useState(false);
+  const [googleClientId, setGoogleClientId] = useState('');
+  const googleBtnRef = useRef(null);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -29,6 +31,67 @@ export default function AuthScreen({ onLogin, notify }) {
   const pwStats = useMemo(() => evaluatePassword(suPassword), [suPassword]);
   const passwordsMatch = suConfirmPassword.length > 0 && suPassword === suConfirmPassword;
   const passwordsMismatch = suConfirmPassword.length > 0 && suPassword !== suConfirmPassword;
+
+  // Fetch public Google Client ID from backend
+  useEffect(() => {
+    apiRequest('/api/auth/google-config')
+      .then((res) => setGoogleClientId(res.clientId || ''))
+      .catch(() => setGoogleClientId(''));
+  }, []);
+
+  // Initialize & render official Google Sign-In button
+  useEffect(() => {
+    if (!googleClientId || !googleBtnRef.current) return;
+    let cancelled = false;
+
+    const handleCredential = async (response) => {
+      setError('');
+      setLoading(true);
+      try {
+        const data = await apiRequest('/api/auth/google', {
+          method: 'POST',
+          body: JSON.stringify({ credential: response.credential }),
+        });
+        setToken(data.token, true);
+        onLogin(data.user, true);
+        notify(`Welcome, ${data.user.name.split(' ')[0]}! Signed in with Google.`, 'success');
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    const renderBtn = () => {
+      if (cancelled || !window.google?.accounts?.id || !googleBtnRef.current) return false;
+      window.google.accounts.id.initialize({
+        client_id: googleClientId,
+        callback: handleCredential,
+      });
+      googleBtnRef.current.innerHTML = '';
+      window.google.accounts.id.renderButton(googleBtnRef.current, {
+        theme: 'filled_black',
+        size: 'large',
+        shape: 'pill',
+        text: tab === 'signup' ? 'signup_with' : 'continue_with',
+        width: 320,
+      });
+      return true;
+    };
+
+    if (!renderBtn()) {
+      const timer = setInterval(() => {
+        if (renderBtn()) clearInterval(timer);
+      }, 250);
+      return () => {
+        cancelled = true;
+        clearInterval(timer);
+      };
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [googleClientId, tab, onLogin, notify]);
 
   const switchTab = (next) => {
     setTab(next);
@@ -102,7 +165,7 @@ export default function AuthScreen({ onLogin, notify }) {
         <div className="auth-showcase">
           <div className="brand-lockup">
             <BrandLogo size={32} />
-            <span className="brand-text">Dainik Diary</span>
+            <span className="brand-text">Diary</span>
             <span className="brand-pill">MongoDB</span>
           </div>
 
@@ -220,6 +283,13 @@ export default function AuthScreen({ onLogin, notify }) {
                 <span>{loading ? 'Connecting...' : 'Open My Diary'}</span>
               </button>
 
+              {googleClientId && (
+                <>
+                  <div className="auth-divider"><span>or</span></div>
+                  <div ref={googleBtnRef} style={{ display: 'flex', justifyContent: 'center', minHeight: 44 }} />
+                </>
+              )}
+
               <p className="auth-hint">
                 New here?{' '}
                 <button type="button" className="link-btn" onClick={() => switchTab('signup')}>
@@ -325,6 +395,14 @@ export default function AuthScreen({ onLogin, notify }) {
               >
                 {loading ? 'Creating...' : 'Create Diary & Start'}
               </button>
+
+              {googleClientId && (
+                <>
+                  <div className="auth-divider"><span>or</span></div>
+                  <div ref={googleBtnRef} style={{ display: 'flex', justifyContent: 'center', minHeight: 44 }} />
+                </>
+              )}
+
               <p className="auth-hint">
                 Already have an account?{' '}
                 <button type="button" className="link-btn" onClick={() => switchTab('signin')}>

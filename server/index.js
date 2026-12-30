@@ -45,7 +45,7 @@ async function start() {
     await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 8000 });
     console.log(`Connected to MongoDB database: "${mongoose.connection.name}"`);
     app.listen(PORT, () => {
-      console.log(`Dainik Diary API running at http://localhost:${PORT}`);
+      console.log(`Diary API running at http://localhost:${PORT}`);
     });
   } catch (err) {
     console.error('\nFailed to connect to MongoDB.');

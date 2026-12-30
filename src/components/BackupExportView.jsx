@@ -60,7 +60,7 @@ function buildSummarySheet(user, expenses, items, entries) {
   const totalSpend = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
   const completed = items.filter((i) => i.completed).length;
   const rows = [
-    ['Dainik Diary — Full Export Summary'],
+    ['Diary — Full Export Summary'],
     ['Generated On', new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST'],
     ['Account Name', user.name],
     ['Email', user.email],
@@ -106,7 +106,7 @@ export default function BackupExportView({
       XLSX.utils.book_append_sheet(wb, buildExpensesSheet(expenses), 'Expenses');
       downloadWorkbook(
         wb,
-        `DainikDiary_Expenses_${getTodayISO()}.xlsx`,
+        `Diary_Expenses_${getTodayISO()}.xlsx`,
         `Downloaded Excel sheet with ${expenses.length} expense record(s).`
       );
     } catch (err) {
@@ -120,7 +120,7 @@ export default function BackupExportView({
       XLSX.utils.book_append_sheet(wb, buildGoalsSheet(items), 'Goals & Tasks');
       downloadWorkbook(
         wb,
-        `DainikDiary_Goals_Tasks_${getTodayISO()}.xlsx`,
+        `Diary_Goals_Tasks_${getTodayISO()}.xlsx`,
         `Downloaded Excel sheet with ${items.length} goal/task item(s).`
       );
     } catch (err) {
@@ -134,7 +134,7 @@ export default function BackupExportView({
       XLSX.utils.book_append_sheet(wb, buildCalendarSheet(entries), 'Calendar');
       downloadWorkbook(
         wb,
-        `DainikDiary_Calendar_${getTodayISO()}.xlsx`,
+        `Diary_Calendar_${getTodayISO()}.xlsx`,
         `Downloaded Excel sheet with ${entries.length} calendar entr(y/ies).`
       );
     } catch (err) {
@@ -151,7 +151,7 @@ export default function BackupExportView({
       XLSX.utils.book_append_sheet(wb, buildCalendarSheet(entries), 'Calendar');
       downloadWorkbook(
         wb,
-        `DainikDiary_Full_Report_${getTodayISO()}.xlsx`,
+        `Diary_Full_Report_${getTodayISO()}.xlsx`,
         'Full multi-sheet Excel workbook (.xlsx) downloaded successfully.'
       );
     } catch (err) {
@@ -162,13 +162,13 @@ export default function BackupExportView({
   const exportFullJSON = () => {
     try {
       const payload = {
-        app: 'Dainik Diary',
+        app: 'Diary',
         version: 2,
         owner: user.email,
         exportedAt: new Date().toISOString(),
         data: { expenses, items, entries },
       };
-      triggerDownload(`DainikDiary_Backup_${getTodayISO()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+      triggerDownload(`Diary_Backup_${getTodayISO()}.json`, JSON.stringify(payload, null, 2), 'application/json');
       showFeedback('success', 'Full diary JSON backup downloaded successfully.');
     } catch (err) {
       showFeedback('error', `Failed to export JSON backup: ${err.message}`);

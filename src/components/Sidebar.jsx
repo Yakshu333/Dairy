@@ -57,7 +57,7 @@ export default function Sidebar({ activeView, onNavigate, onLogout, open, onClos
             }}
           >
             <BrandLogo size={28} />
-            <span className="brand-text">Dainik Diary</span>
+            <span className="brand-text">Diary</span>
           </button>
           <button type="button" className="icon-btn mobile-only" onClick={onClose} aria-label="Close menu">
             ✕

@@ -227,7 +227,17 @@ export default function Topbar({
               setNotifOpen(false);
             }}
           >
-            <span className={`avatar-circle ${user.av || 'av-purple'}`}>{getInitials(user.name)}</span>
+            {user.picture ? (
+              <img
+                src={user.picture}
+                alt={user.name}
+                className="avatar-circle"
+                style={{ objectFit: 'cover' }}
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <span className={`avatar-circle ${user.av || 'av-purple'}`}>{getInitials(user.name)}</span>
+            )}
             <span className="user-name">{user.name}</span>
           </button>
 
