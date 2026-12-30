@@ -1871,3 +1871,16 @@ html, body {
     flex-shrink: 0;
   }
 }
+
+/* ================= CALENDAR VERTICAL STACK (TOP -> BOTTOM) ================= */
+.calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 18px;
+  align-items: stretch;
+}
+.calendar-layout > .panel-card {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
