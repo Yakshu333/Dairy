@@ -17,6 +17,42 @@ export default function Topbar({
   const [userOpen, setUserOpen] = useState(false);
   const wrapRef = useRef(null);
 
+  const dismissedKey = `dainik_dismissed_notifs_${(user?.email || 'anon').toLowerCase()}`;
+  const [dismissedIds, setDismissedIds] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(dismissedKey) || '[]');
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(dismissedKey) || '[]');
+      setDismissedIds(Array.isArray(saved) ? saved : []);
+    } catch {
+      setDismissedIds([]);
+    }
+  }, [dismissedKey]);
+
+  const dismissNotification = (id) => {
+    setDismissedIds((prev) => {
+      if (prev.includes(id)) return prev;
+      const next = [...prev, id];
+      localStorage.setItem(dismissedKey, JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const clearAllNotifications = (ids) => {
+    setDismissedIds((prev) => {
+      const next = Array.from(new Set([...prev, ...ids]));
+      localStorage.setItem(dismissedKey, JSON.stringify(next));
+      return next;
+    });
+  };
+
   useEffect(() => {
     const handler = (e) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target)) {
@@ -34,14 +70,26 @@ export default function Topbar({
   const reminders = useMemo(() => {
     const dueToday = items
       .filter((i) => !i.completed && i.dueDate === today)
-      .map((i) => ({ id: i.id, title: i.title, sub: `${i.type === 'goal' ? 'Goal' : 'Task'} due today • ${i.priority}`, date: i.dueDate }));
+      .map((i) => ({
+        id: `item-${i.id}`,
+        title: i.title,
+        sub: `${i.type === 'goal' ? 'Goal' : 'Task'} due today • ${i.priority}`,
+        date: i.dueDate,
+      }));
     const upcomingEvents = entries
       .filter((e) => e.date >= today)
       .sort((a, b) => a.date.localeCompare(b.date))
-      .slice(0, 4)
-      .map((e) => ({ id: e.id, title: e.title, sub: `${e.kind} • ${formatShortDate(e.date)}`, date: e.date }));
-    return [...dueToday, ...upcomingEvents].slice(0, 6);
-  }, [items, entries, today]);
+      .slice(0, 6)
+      .map((e) => ({
+        id: `entry-${e.id}`,
+        title: e.title,
+        sub: `${e.kind} • ${formatShortDate(e.date)}`,
+        date: e.date,
+      }));
+    return [...dueToday, ...upcomingEvents]
+      .filter((r) => !dismissedIds.includes(r.id))
+      .slice(0, 6);
+  }, [items, entries, today, dismissedIds]);
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -130,9 +178,16 @@ export default function Topbar({
             <div className="dropdown-panel">
               <div className="dropdown-head">
                 <strong>Upcoming &amp; Due Today</strong>
-                <button type="button" className="link-btn" onClick={() => { onNavigate('calendar'); setNotifOpen(false); }}>
-                  Open Calendar
-                </button>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                  {reminders.length > 0 && (
+                    <button type="button" className="link-btn" onClick={() => clearAllNotifications(reminders.map((r) => r.id))}>
+                      Clear all
+                    </button>
+                  )}
+                  <button type="button" className="link-btn" onClick={() => { onNavigate('calendar'); setNotifOpen(false); }}>
+                    Calendar
+                  </button>
+                </div>
               </div>
               <div className="notif-list">
                 {reminders.length === 0 ? (
@@ -145,6 +200,7 @@ export default function Topbar({
                       className="notif-item unread"
                       style={{ width: '100%', background: 'rgba(139,92,246,0.06)', border: 0, textAlign: 'left', cursor: 'pointer', color: 'inherit', fontFamily: 'inherit' }}
                       onClick={() => {
+                        dismissNotification(r.id);
                         onJumpToDate(r.date);
                         setNotifOpen(false);
                       }}
